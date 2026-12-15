@@ -86,6 +86,23 @@ jobs:
           releaseDraft: true
           prerelease: false
 
+      # The same program without an installer, for machines that block them.
+      # It never updates itself: glance only does that when the installer's
+      # uninstall.exe sits beside it (lib.rs, update_supported).
+      - name: Attach Windows portable zip
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          $dir = "glance_${version}_x64-portable"
+          if (-not (Test-Path src-tauri/target/release/glance.exe)) { throw 'glance.exe not built' }
+          New-Item -ItemType Directory $dir | Out-Null
+          Copy-Item src-tauri/target/release/glance.exe $dir/
+          Compress-Archive -Path $dir -DestinationPath "$dir.zip"
+          gh release upload "${{ github.ref_name }}" "$dir.zip"
+
   web:
     needs: build
     runs-on: ubuntu-latest

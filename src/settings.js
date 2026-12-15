@@ -254,7 +254,11 @@ function updatesGroup(updates) {
     h('div', { class: 'settings-row-text' }, h('div', { class: 'settings-row-title' }, 'Check for updates'), status),
     h('div', { class: 'settings-row-control' }, action),
   );
+  let autoRow = null;
   const paint = (st) => {
+    const unsupported = st.status === 'unsupported';
+    action.hidden = unsupported;
+    if (autoRow) autoRow.hidden = unsupported;
     autoSwitch.setAttribute('aria-checked', String(st.auto));
     action.disabled = st.status === 'checking' || st.status === 'installing';
     action.textContent = st.status === 'ready' ? 'Restart to update' : 'Check now';
@@ -265,14 +269,13 @@ function updatesGroup(updates) {
       ready: `glance ${st.version} is downloaded and ready.`,
       current: `Up to date. Checked ${ago(st.lastCheck)}.`,
       error: "Couldn't reach GitHub. glance will try again later.",
+      unsupported: "This copy doesn't update itself. New versions are on github.com/Sammy949/glance/releases.",
     }[st.status] || (st.auto ? 'glance checks for new versions in the background.' : 'Automatic updates are off.');
   };
+  autoRow = row('Automatic updates', 'Check GitHub every few hours and download new versions in the background. Off means glance never connects unless you press Check now.', autoSwitch);
   paint(updates.get());
   updates.subscribe(paint);
-  return group('Updates', [
-    statusRow,
-    row('Automatic updates', 'Check GitHub every few hours and download new versions in the background. Off means glance never connects unless you press Check now.', autoSwitch),
-  ]);
+  return group('Updates', [statusRow, autoRow]);
 }
 
 function aboutPanel(actions) {

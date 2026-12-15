@@ -29,7 +29,7 @@ const write = (key, value) => {
 const state = {
   available: false, // true in the desktop app
   auto: read(AUTO_KEY, true),
-  status: 'idle',   // idle | checking | current | ready | installing | error
+  status: 'idle',   // idle | checking | current | ready | installing | error | unsupported
   version: null,    // the version that is ready
   error: '',
   lastCheck: 0,
@@ -48,7 +48,7 @@ function schedule(delay) {
 }
 
 async function check({ manual = false } = {}) {
-  if (!state.available || state.status === 'checking' || state.status === 'installing') return;
+  if (!state.available || ['checking', 'installing', 'unsupported'].includes(state.status)) return;
   if (state.status === 'ready') { if (manual) emit(); return; }
   state.status = 'checking';
   state.error = '';
@@ -92,6 +92,7 @@ async function install() {
 }
 
 function setAuto(on) {
+  if (state.status === 'unsupported') return;
   state.auto = !!on;
   write(AUTO_KEY, state.auto);
   if (state.auto && state.status !== 'ready') schedule(state.lastCheck ? Math.max(0, state.lastCheck + EVERY - Date.now()) : FIRST_CHECK);
@@ -142,10 +143,14 @@ function buildNotice() {
 
 /** Start checking (desktop only). `hasUnsaved` guards the restart; `flash`
  * reports an install that failed. */
-export function initUpdates(opts = {}) {
+export async function initUpdates(opts = {}) {
   options = { ...options, ...opts };
   if (!isTauri()) return;
   state.available = true;
+  // The portable zip (and an MSI install) can't replace itself: say so, never check.
+  let supported = true;
+  try { supported = await window.__TAURI__.core.invoke('update_supported'); } catch { /* older shell: assume yes */ }
+  if (!supported) { state.status = 'unsupported'; emit(); return; }
   button = buildButton();
   notice = buildNotice();
   schedule(FIRST_CHECK);

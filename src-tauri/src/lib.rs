@@ -199,6 +199,20 @@ mod updates {
         Ready { version: update.version.clone(), notes: update.body.clone() }
     }
 
+    /// Whether this copy can replace itself. On Windows only the installed copy
+    /// can (the installer leaves uninstall.exe beside it); the portable zip and
+    /// an MSI install can't, so they never check. Elsewhere, always.
+    #[tauri::command]
+    pub fn update_supported() -> bool {
+        if cfg!(windows) {
+            return std::env::current_exe()
+                .ok()
+                .and_then(|exe| exe.parent().map(|dir| dir.join("uninstall.exe").is_file()))
+                .unwrap_or(false);
+        }
+        true
+    }
+
     /// Returns the ready version, or None when glance is up to date.
     #[tauri::command]
     pub async fn update_check(app: tauri::AppHandle) -> Result<Option<Ready>, String> {
@@ -261,6 +275,7 @@ pub fn run() {
         .manage(FileAccess(Mutex::new(HashSet::new())))
         .invoke_handler(tauri::generate_handler![
             get_launch_files, open_path, open_native_file, save_native_file, watch_file,
+            #[cfg(desktop)] updates::update_supported,
             #[cfg(desktop)] updates::update_check,
             #[cfg(desktop)] updates::update_install,
         ])
