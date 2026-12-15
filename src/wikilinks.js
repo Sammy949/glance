@@ -18,6 +18,11 @@ const slug = (s) => encodeURIComponent(String(s).trim().toLowerCase().replace(/\
 
 const encodePath = (path) => path.split('/').map(encodeURIComponent).join('/');
 
+/** A link to a neighbouring file: not a web address, mailto: or #heading. */
+export function isRelativeLink(href) {
+  return !!href && !/^(#|\/\/|[a-z][a-z0-9+.-]*:)/i.test(href);
+}
+
 export function parseWikilink(inner) {
   const bar = inner.indexOf('|');
   const target = (bar < 0 ? inner : inner.slice(0, bar)).trim();

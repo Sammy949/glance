@@ -36,3 +36,9 @@ test('names are escaped and cannot become script links', () => {
   assert.equal(render('[[javascript:alert(1)]]'), '<a href="javascript%3Aalert(1).md" class="wikilink" data-wikilink="javascript:alert(1).md">javascript:alert(1)</a>');
   assert.match(render('![["><b>x.png]]'), /alt="&quot;&gt;&lt;b&gt;x.png"/);
 });
+
+test('relative links are told apart from web links and headings', async () => {
+  const { isRelativeLink } = await import('../src/wikilinks.js');
+  for (const href of ['Other.md', 'Other%20Note.md#part', '../up.md', './a.txt', '/root.md', 'sub/', '?q=1']) assert.equal(isRelativeLink(href), true, href);
+  for (const href of ['', '#part', 'https://a.b/c.md', 'HTTP://a.b', '//a.b/c', 'mailto:[email protected]', 'tel:123', 'blob:x']) assert.equal(isRelativeLink(href), false, href);
+});

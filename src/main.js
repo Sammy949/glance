@@ -18,6 +18,7 @@ import { decodeText, encodeText, readFileText } from './text.js';
 import { diffBlocks } from './changes.js';
 import { searchText } from './search.js';
 import { initUpdates, updates } from './updates.js';
+import { isRelativeLink } from './wikilinks.js';
 
 const els = {
   content: document.getElementById('content'),
@@ -1330,15 +1331,17 @@ els.btnFolder2.hidden = !folder.supported();
 els.btnSidebar.onclick = toggleSidebar;
 els.btnFolderClose.onclick = closeFolder;
 
-/* relative .md links inside a folder-mode doc open in-app */
+/* Relative .md links inside a folder-mode doc open in-app. The rest are
+ * stopped with a message: followed as web links, they would reload glance and
+ * close every tab. */
 els.content.addEventListener('click', async (e) => {
   const a = e.target.closest('a');
-  if (!a || !state.docRoot || state.relDir == null) return;
-  const href = a.getAttribute('href') || '';
-  if (!href || /^(https?:|mailto:|#)/i.test(href)) return;
-  const path = href.split('#')[0];
-  if (!folder.MD_RE.test(path)) return;
+  const href = a?.getAttribute('href') || '';
+  if (!isRelativeLink(href)) return;
   e.preventDefault();
+  if (!state.docRoot || state.relDir == null) { flash('Open the folder to follow links'); return; }
+  const path = href.split('#')[0];
+  if (!folder.MD_RE.test(path)) { flash('glance only opens markdown files'); return; }
   const decoded = decodePath(path);
   let segs = decoded && resolveRel(decoded);
   let res = segs && await folder.resolveSegments(state.docRoot, segs);
