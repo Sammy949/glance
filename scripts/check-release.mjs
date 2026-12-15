@@ -12,6 +12,11 @@ if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
 if (cargoVersion !== version) {
   throw new Error(`Version mismatch: Tauri ${version}, Cargo ${cargoVersion ?? 'missing'}`);
 }
+const settings = readFileSync(new URL('../src/settings.js', import.meta.url), 'utf8');
+const shownVersion = settings.match(/^const VERSION = '([^']+)';/m)?.[1];
+if (shownVersion !== version) {
+  throw new Error(`Version mismatch: Tauri ${version}, Settings > About ${shownVersion ?? 'missing'}`);
+}
 
 const tag = process.argv[2];
 if (tag && tag !== `v${version}`) {

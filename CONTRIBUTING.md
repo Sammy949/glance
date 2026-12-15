@@ -33,7 +33,7 @@ The desktop window opens at 1000px wide, so check layout changes at that width.
 
 ## Releases
 
-1. Bump the version in `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, and merge to `main`.
+1. Bump the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `VERSION` in `src/settings.js`, bump `CACHE` in `sw.js`, and merge to `main`.
 2. Check and tag:
 
    ```bash
@@ -41,12 +41,20 @@ The desktop window opens at 1000px wide, so check layout changes at that width.
    git tag v0.4.2 && git push origin v0.4.2
    ```
 
-3. The `release` workflow builds Windows (`.exe`, `.msi`), macOS (`.dmg`) and Linux (`.deb`, `.rpm`, `.AppImage`) on native runners, plus a tarball of the web app, and attaches them to a **draft** release.
+3. The `release` workflow builds Windows (`.exe`, `.msi`, a portable `.zip`), macOS (`.dmg`) and Linux (`.deb`, `.rpm`, `.AppImage`) on native runners, plus a tarball of the web app, and attaches them to a **draft** release. It also signs each update package and attaches `latest.json`, which installed copies read once the release is published.
 4. Install the draft on a real machine, try it, then publish it. On Windows, also open a new terminal and run `glance some.md` (with glance closed, then again with it open), check that `$env:Path` gained the install folder only once, and that uninstalling removes it.
+
+### Updates
+
+Installed copies check `https://github.com/Sammy949/glance/releases/latest/download/latest.json` and accept only packages signed with the updater key. The public half is `plugins.updater.pubkey` in `tauri.conf.json`. The private key and its password live in the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, and with the maintainer, never in the repo. **If the private key is lost, no installed copy can be updated again**: everyone would have to reinstall by hand. Keep a backup.
+
+A release with no `latest.json`, or one still in draft, simply offers no update. Publishing a release offers it to every installed copy within about 6 hours.
+
+To check the update path before publishing, install the previous release, publish the new draft, and leave the old copy open: the green button should appear within a minute of the next launch (the first check runs 10 s after it).
 
 ## Testing
 
-There's no test suite yet. CI checks JavaScript syntax, the desktop frontend copy and the release version, and runs `cargo check` on the Rust side.
+`node --test tests/*.test.mjs` covers the pure logic (filter, changes, search, the pipeline, wikilinks, `[TOC]`). CI runs it, checks JavaScript syntax, the desktop frontend copy and the release version, and runs `cargo check` on the Rust side. Interface changes are checked by hand or with Playwright against the served web app. `scripts/bench.mjs` times opening documents (see the README's Performance section). `scripts/bench.mjs` times opening documents (see the README's Performance section).
 
 For anything you can see, try it in a real browser and say how in the PR: which files, which widths, light and dark. For anything touching files, check the bytes on disk, not just what the screen shows.
 

@@ -84,13 +84,17 @@ glance/
 │   ├── text.js                # decode/encode: docs held as LF, original EOL + BOM restored on save
 │   ├── outline.js             # heading outline panel + binary-searched current-section spy
 │   ├── diagrams.js            # Mermaid: imported only when a doc has a ```mermaid block
+│   ├── viewer.js              # full-window diagram view: zoom, pan, save as SVG
+│   ├── wikilinks.js           # Obsidian [[links]] and ![[pictures]] (markdown-it inline rule; pure)
+│   ├── toc.js                 # [TOC] line -> heading list (core rule after anchors; pure)
+│   ├── updates.js             # desktop updater UI: when to check, the green button, the notice
 │   ├── icons.js               # Lucide SVG strings for toggling buttons
 │   └── platform.js            # Tauri bridge (withGlobalTauri; no npm dep)
 ├── icons/                     # icon.svg = Onee master mark (single source); PWA icons + favicon (generated from it)
 ├── scripts/generate-icons.mjs # zero-dep SVG→raster: flattens icon.svg's paths, scanline-fills, emits PNG/ICO/ICNS
 ├── sample/                    # test vault: nested md, relative image, ../ links
 ├── src-tauri/                 # Tauri v2 shell
-│   ├── src/lib.rs             # launch/open/save/watch commands, single-instance
+│   ├── src/lib.rs             # launch/open/save/watch commands, single-instance, update check/install
 │   ├── src/main.rs            # thin entry
 │   ├── tauri.conf.json        # window, bundle, .md fileAssociations, before-hooks
 │   ├── build-web.mjs          # copies web app -> src-tauri/frontend (frontendDist)
@@ -231,7 +235,16 @@ Release for manual review and publish.
   build day to day. v0.4.0 adds outline, Mermaid, GitHub alerts, text size,
   print, arrow-key file flipping, and the line-ending/BOM save fix.
 - Feature work is checked headlessly with Playwright against the served web
-  app (no repo test suite). There is no Rust toolchain in this WSL environment.
+  app; pure logic has `node --test` unit tests (run in CI). A Rust toolchain
+  is installed in WSL now (2026-12-15), so `cargo check` runs locally; Windows
+  builds still come only from CI.
+- v0.6.0: self-updating desktop app (tauri-plugin-updater; check 10 s after
+  launch and every 6 h, background download, signature verified before the
+  green header button appears; off switch in About means no network at all).
+  Only an NSIS install updates (uninstall.exe beside the exe); portable zip
+  and MSI say so. Also diagram full view, Obsidian wikilinks (found by name
+  in folder mode), [TOC], .mdx, and untagged code blocks no longer
+  auto-highlighted (highlightAuto cost ~150 ms on a 20 KB plan).
 - Large documents (>256 KB) parse in a module Web Worker (`render-worker.js`,
   sharing `createMarkdown`/`chunkHtml` from pipeline.js) and stream unsanitized
   chunks back; the page sanitizes each with DOMPurify (it needs a DOM). The

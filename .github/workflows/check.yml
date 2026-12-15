@@ -21,6 +21,8 @@ jobs:
           for file in src/*.js sw.js scripts/*.mjs src-tauri/build-web.mjs; do
             node --check "$file"
           done
+      - name: Unit tests
+        run: node --test tests/*.test.mjs
       - name: Prepare desktop frontend
         run: node src-tauri/build-web.mjs
       - name: Check release version

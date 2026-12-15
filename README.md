@@ -14,12 +14,14 @@ So I pulled that previewer out into its own app, then kept going.
 
 ## What it does
 
-- **Reads markdown properly.** GitHub-style tables and task lists, footnotes, emoji, math, syntax-highlighted code with a copy button, GitHub alerts (`> [!NOTE]`) and Mermaid diagrams. Frontmatter stays hidden, or shows as a small table if you turn that on.
+- **Reads markdown properly.** GitHub-style tables and task lists, footnotes, emoji, math, syntax-highlighted code with a copy button, GitHub alerts (`> [!NOTE]`), and a `[TOC]` line that lists the headings. Frontmatter stays hidden, or shows as a small table if you turn that on.
+- **Diagrams.** Mermaid diagrams render in place. Click one to open it full window, zoom and pan it, or save it as an SVG.
 - **Outline** beside the text, with the section you're reading marked. Click a heading to jump there.
 - **Tabs.** Opening a file that's already open just switches to it. The desktop app reopens the tabs you had last time, and lists recent files when nothing is open.
 - **Live reload.** When something else changes the file (your editor, a script, a coding agent), glance updates in place, keeps your scroll position, and marks the parts that changed with a bar in the margin.
 - **Quick edits.** A plain editor next to the preview, saving back to the same file. Drag the divider to give either side more room. Line endings and BOM stay exactly as they were.
-- **Folders.** Open one for a file tree of its markdown. Relative images and links between notes work, and the arrow keys flip through files without piling up tabs. The filter box also searches inside the files.
+- **Folders.** Open one for a file tree of its markdown. Relative images and links between notes work, and so do Obsidian's `[[wikilinks]]` and `![[picture.png]]`, found by name anywhere in the folder. The arrow keys flip through files without piling up tabs, and the filter box also searches inside the files.
+- **Updates itself.** The desktop app downloads new versions in the background and shows a green button when one is ready. One click restarts into it.
 - Find, text size, a narrower reading column, a theme that follows the system (or stays light or dark), and printing that gives you just the document. All of it is in Settings (`Ctrl+,`).
 
 | Keys | |
@@ -44,6 +46,8 @@ Windows will probably say **"Windows protected your PC"** first. glance isn't co
 
 To remove it: Settings → Apps → glance → Uninstall.
 
+There's also `glance_<version>_x64-portable.zip`: the same program without an installer, for machines that block them. Unzip it and run `glance.exe`. It doesn't update itself.
+
 The same release has a `.dmg` for Apple silicon Macs and `.deb`, `.rpm` and `.AppImage` for Linux. They aren't signed either, so macOS will likely refuse to open the app the first time.
 
 ### From a terminal
@@ -65,10 +69,29 @@ If glance is already open, the file opens in a new tab there. This is handy with
 
 glance also runs as a web app in Chrome or Edge, works offline, and can be installed from the address bar. Each release includes `glance-web-<version>.tar.gz` for any static host. Opening folders and saving back to the same file need a Chromium browser. Elsewhere you can still read files and download an edited copy.
 
+## Performance
+
+How long glance takes to open a document, from page load, in headless Chromium on a 2019 laptop (Intel Core i7-8665U). Median of 5 runs, measured with [`scripts/bench.mjs`](scripts/bench.mjs):
+
+| Document | First screen | Fully rendered | Longest freeze |
+|---|---:|---:|---:|
+| 20 KB (a long plan) | 534 ms | 534 ms | 118 ms |
+| 1 MB | 518 ms | 1.3 s | 98 ms |
+| 5 MB | 710 ms | 3.6 s | 124 ms |
+
+Most of the first half second is glance itself loading. Parsing the 20 KB document takes about 5 ms. Documents over 256 KB are parsed in the background and shown in pieces, so the window keeps responding while the rest fills in. The desktop app also has to start WebView2, which isn't counted here.
+
+| Download | Size |
+|---|---:|
+| Windows installer | 4.1 MB |
+| macOS (Apple silicon) | 5.1 MB |
+| Linux `.deb` | 6.3 MB |
+
 ## Privacy
 
 - No account, no telemetry, no analytics.
-- glance makes no network requests of its own. Remote images in a document stay blocked until you load them for that document.
+- The only request glance makes on its own is the desktop app's update check: every few hours it asks GitHub for the latest release's `latest.json`, and downloads the new version if there is one. Turn it off in Settings → About and glance makes none at all. Updates are signed, and glance installs only what the signature checks out for.
+- Remote images in a document stay blocked until you load them for that document.
 - Files are read and saved where they are. Settings like theme and text size stay on your machine, and so does the desktop app's list of recent files and last open tabs.
 
 ## Why it looks like Peek
@@ -79,7 +102,7 @@ The renderer is a port of PowerToys Peek's markdown preview. Peek runs Markdig w
 
 I went through what people ask for and complain about in markdown viewers: GitHub issues for PowerToys, Typora, MarkText, glow, Zed and VS Code, and recent Show HN threads. Mermaid was the top request almost everywhere, followed by an outline for long documents. The complaints were mostly about apps changing files they'd only opened, freezing on big files, and bloat.
 
-So v0.4 added Mermaid, the outline, GitHub alerts, text size and printing, and fixed a bug where saving turned Windows line endings into Unix ones. Big files now parse in the background and render in pieces: even a 5 MB document shows its first screen in under half a second, and the window stays responsive while the rest fills in. The details are in [docs/research.md](docs/research.md).
+So v0.4 added Mermaid, the outline, GitHub alerts, text size and printing, and fixed a bug where saving turned Windows line endings into Unix ones. Big files now parse in the background and render in pieces: even a 5 MB document shows its first screen in under a second (see [Performance](#performance)), and the window stays responsive while the rest fills in. The details are in [docs/research.md](docs/research.md).
 
 ## Docs
 
