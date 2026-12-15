@@ -126,11 +126,11 @@ export async function createMarkdown() {
   const highlight = (str, lang) => {
     if (largeDocument) return '';
     if (lang === 'mermaid') return ''; // left as source for diagrams.js
-    if (hljs) {
-      try {
-        if (lang && hljs.getLanguage(lang)) return hljs.highlight(str, { language: lang, ignoreIllegals: true }).value;
-        return hljs.highlightAuto(str).value;
-      } catch { /* fall through */ }
+    // Only blocks that name their language, as on GitHub. Guessing one
+    // (highlightAuto) runs every grammar over the block: it made a 20 KB plan
+    // with a few untagged blocks take ~150 ms to render instead of ~10 ms.
+    if (hljs && lang && hljs.getLanguage(lang)) {
+      try { return hljs.highlight(str, { language: lang, ignoreIllegals: true }).value; } catch { /* fall through */ }
     }
     return ''; // markdown-it applies its own escaping
   };
