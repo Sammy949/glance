@@ -354,7 +354,9 @@ async function resolveRelativeAssets(tab, version) {
     const decoded = decodePath(raw.split('#')[0].split('?')[0]);
     const segs = decoded && resolveRel(decoded, tab.relDir);
     if (!segs) continue;
-    const res = await folder.resolveSegments(tab.docRoot, segs);
+    let res = await folder.resolveSegments(tab.docRoot, segs);
+    // ![[picture.png]] names a file anywhere in the folder, as in Obsidian.
+    if (!res && img.classList.contains('wikilink-image')) res = await findByName(tab.docRoot, segs[segs.length - 1]);
     if (version !== renderVersion) return;
     if (res) {
       try {
@@ -1338,16 +1340,37 @@ els.content.addEventListener('click', async (e) => {
   if (!folder.MD_RE.test(path)) return;
   e.preventDefault();
   const decoded = decodePath(path);
-  const segs = decoded && resolveRel(decoded);
-  const res = segs && await folder.resolveSegments(state.docRoot, segs);
+  let segs = decoded && resolveRel(decoded);
+  let res = segs && await folder.resolveSegments(state.docRoot, segs);
+  // [[Note]] names a note anywhere in the folder, as in Obsidian.
+  if (!res && a.classList.contains('wikilink') && decoded) {
+    res = await findByName(state.docRoot, decoded.split('/').pop());
+    if (res) segs = res.segs;
+  }
   if (!res) { flash('Linked file not found'); return; }
+  const heading = href.split('#')[1] || '';
   try {
     const file = await res.fileHandle.getFile();
     await loadDoc({ name: file.name, text: await readFileText(file), handle: res.fileHandle,
       docRoot: state.docRoot, relDir: segs.slice(0, -1),
       key: `${state.docRoot.name}/${segs.join('/')}` });
+    // [[Note#Heading]]: jump to the heading once the note is shown.
+    if (heading) {
+      (document.getElementById(heading) || document.getElementById(decodePath(heading) || ''))?.scrollIntoView({ block: 'start' });
+    }
   } catch { flash('Could not open linked file'); }
 });
+
+/* Name lookups walk the folder, so remember them for the folder that's open. */
+const nameCache = new Map();
+async function findByName(root, name) {
+  const key = `${root.name}\n${name.toLowerCase()}`;
+  if (nameCache.get('root') !== root) { nameCache.clear(); nameCache.set('root', root); }
+  if (nameCache.has(key)) return nameCache.get(key);
+  const found = await folder.findFile(root, name);
+  if (found) nameCache.set(key, found); // a miss may be a file still to come
+  return found;
+}
 
 /* find bar controls */
 els.findInput.addEventListener('input', runFind);

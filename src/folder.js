@@ -114,3 +114,29 @@ export async function resolveSegments(root, segments) {
     return { fileHandle, dirHandle: dir };
   } catch { return null; }
 }
+
+/**
+ * Find a file by name anywhere under `root`, nearest the root first, the way
+ * Obsidian resolves [[Note]] and ![[picture.png]] when the path doesn't match.
+ * Case-insensitive. Gives up after `limit` entries so a huge folder can't
+ * stall the page. Returns { fileHandle, dirHandle, segs } or null.
+ */
+export async function findFile(root, name, { limit = 5000 } = {}) {
+  const want = name.toLowerCase();
+  const queue = [[root, []]];
+  let seen = 0;
+  while (queue.length) {
+    const [dir, prefix] = queue.shift();
+    try {
+      for await (const [entry, handle] of dir.entries()) {
+        if (++seen > limit) return null;
+        if (handle.kind === 'directory') {
+          if (!entry.startsWith('.') && entry !== 'node_modules') queue.push([handle, [...prefix, entry]]);
+        } else if (entry.toLowerCase() === want) {
+          return { fileHandle: handle, dirHandle: dir, segs: [...prefix, entry] };
+        }
+      }
+    } catch { /* unreadable folder: skip it */ }
+  }
+  return null;
+}

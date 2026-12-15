@@ -7,6 +7,8 @@
  * All deps are vendored (vendor/, pinned by scripts/vendor.mjs) — nothing is
  * fetched from a CDN at runtime, so startup is instant and fully offline. */
 
+import { wikilinks } from './wikilinks.js';
+
 /* Markdig's UseYamlFrontMatter hides frontmatter from output; we do the same,
  * unless the reader asks to see it (Settings > Reading > Frontmatter). */
 const FRONTMATTER = /^﻿?---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
@@ -153,6 +155,7 @@ export async function createMarkdown() {
   }
 
   githubAlerts(md);
+  wikilinks(md);
 
   // Heading anchors: slugged ids + a subtle hover "#" permalink. Handled apart
   // from the loop because its options reference the plugin's own permalink API.
