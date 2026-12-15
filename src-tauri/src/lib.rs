@@ -65,7 +65,7 @@ fn get_launch_files(app: tauri::AppHandle) -> Vec<OpenedFile> {
     files
 }
 
-const OPENABLE: [&str; 5] = ["md", "markdown", "mdown", "mkd", "txt"];
+const OPENABLE: [&str; 6] = ["md", "markdown", "mdown", "mkd", "mdx", "txt"];
 
 /// Reopen a document glance remembered (recent files, last session). Only
 /// existing markdown or text files, so this can't be used to read anything else.

@@ -16,7 +16,7 @@
     {
       "action": ".",
       "accept": {
-        "text/markdown": [".md", ".markdown", ".mdown", ".mkd"],
+        "text/markdown": [".md", ".markdown", ".mdown", ".mkd", ".mdx"],
         "text/plain": [".txt"]
       }
     }

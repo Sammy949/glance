@@ -47,7 +47,7 @@
     ],
     "fileAssociations": [
       {
-        "ext": ["md", "markdown", "mdown", "mkd"],
+        "ext": ["md", "markdown", "mdown", "mkd", "mdx"],
         "name": "Markdown",
         "description": "Markdown document",
         "role": "Viewer"

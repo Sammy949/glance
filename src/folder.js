@@ -3,7 +3,7 @@
  * chosen directory handle in IndexedDB so it can be reoffered next session.
  * Uses the File System Access API (Chromium / WebView2). */
 
-export const MD_RE = /\.(md|markdown|mdown|mkd)$/i;
+export const MD_RE = /\.(md|markdown|mdown|mkd|mdx)$/i;
 
 /* ---------------- IndexedDB handle store ---------------- */
 

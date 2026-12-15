@@ -6,7 +6,7 @@ import { readFileText } from './text.js';
 
 const MD_ACCEPT = {
   description: 'Markdown',
-  accept: { 'text/markdown': ['.md', '.markdown', '.mdown', '.mkd'], 'text/plain': ['.txt'] },
+  accept: { 'text/markdown': ['.md', '.markdown', '.mdown', '.mkd', '.mdx'], 'text/plain': ['.txt'] },
 };
 
 async function handleToDoc(handle) {
@@ -28,7 +28,7 @@ export async function pickFile() {
   return new Promise((resolve) => {
     const input = Object.assign(document.createElement('input'), {
       type: 'file',
-      accept: '.md,.markdown,.mdown,.mkd,.txt',
+      accept: '.md,.markdown,.mdown,.mkd,.mdx,.txt',
     });
     input.onchange = async () => {
       const f = input.files[0];
