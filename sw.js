@@ -33,6 +33,7 @@ const SHELL = [
   './src/text.js',
   './src/outline.js',
   './src/diagrams.js',
+  './src/viewer.js',
   './icons/favicon.svg',
   './icons/icon.svg',
   './icons/favicon-32.png',

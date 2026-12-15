@@ -115,10 +115,13 @@ async fn save_native_file(
             }
             target
         } else {
-            let picked = app.dialog().file()
-                .add_filter("Markdown", &OPENABLE)
-                .set_file_name(name.clone())
-                .blocking_save_file();
+            // A diagram saved from the full view is an SVG; anything else is markdown.
+            let dialog = if name.to_ascii_lowercase().ends_with(".svg") {
+                app.dialog().file().add_filter("SVG image", &["svg"])
+            } else {
+                app.dialog().file().add_filter("Markdown", &OPENABLE)
+            };
+            let picked = dialog.set_file_name(name.clone()).blocking_save_file();
             let Some(picked) = picked else { return Ok(None) };
             picked.into_path().map_err(|e| e.to_string())?
         };

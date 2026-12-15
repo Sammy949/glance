@@ -3,6 +3,8 @@
  * diagram type needs. Until a diagram renders, its source stays visible as a
  * code block; a diagram that fails to parse keeps showing its source. */
 
+import { decorate } from './viewer.js';
+
 let mermaidReady = null;
 let nextId = 0;
 
@@ -48,6 +50,7 @@ export async function renderDiagrams(container, { theme, isCurrent }) {
       // Keep the block number so a changed diagram can be marked (main.js).
       if (code.dataset.block) figure.dataset.block = code.dataset.block;
       figure.innerHTML = svg;
+      decorate(figure);
       pre.replaceWith(figure);
     } catch (e) {
       // Mermaid can leave its error graphic in <body>; keep the source instead.

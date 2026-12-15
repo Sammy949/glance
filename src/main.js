@@ -13,6 +13,7 @@ import * as find from './find.js';
 import * as folder from './folder.js';
 import * as outline from './outline.js';
 import { renderDiagrams, hasDiagrams } from './diagrams.js';
+import { initDiagramViewer } from './viewer.js';
 import { decodeText, encodeText, readFileText } from './text.js';
 import { diffBlocks } from './changes.js';
 import { searchText } from './search.js';
@@ -1276,6 +1277,9 @@ els.btnWidth.onclick = toggleReadingWidth;
 els.btnOutline.onclick = toggleOutline;
 applyReadingWidth();
 applyZoom();
+
+/* diagrams open in a full view to zoom and pan (viewer.js) */
+initDiagramViewer({ container: els.content, flash });
 
 /* updates (desktop only; see updates.js). Before settings, which reads it. */
 initUpdates({
