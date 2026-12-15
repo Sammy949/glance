@@ -24,6 +24,7 @@ const SHELL = [
   './src/filter.js',
   './src/pipeline.js',
   './src/wikilinks.js',
+  './src/toc.js',
   './src/theme.js',
   './src/files.js',
   './src/icons.js',

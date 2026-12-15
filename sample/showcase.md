@@ -7,6 +7,10 @@ note: this frontmatter block is hidden when rendered
 
 Everything glance renders, in one file. Open it with `?file=sample/showcase.md`.
 
+A line with only `[TOC]` lists the headings:
+
+[TOC]
+
 ## Text
 
 **Bold**, *italic*, ~~strikethrough~~, `inline code`, and a [link](https://github.com/Sammy949/glance).

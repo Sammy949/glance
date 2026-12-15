@@ -8,6 +8,7 @@
  * fetched from a CDN at runtime, so startup is instant and fully offline. */
 
 import { wikilinks } from './wikilinks.js';
+import { toc } from './toc.js';
 
 /* Markdig's UseYamlFrontMatter hides frontmatter from output; we do the same,
  * unless the reader asks to see it (Settings > Reading > Frontmatter). */
@@ -174,6 +175,7 @@ export async function createMarkdown() {
   } catch (e) {
     console.warn('[glance] anchor plugin failed to load:', e);
   }
+  toc(md); // after the anchors, whose ids it links to
 
   // Number the top-level blocks (data-block) and record their line ranges, so a
   // reload can tell which blocks changed (changes.js). Registered last so it

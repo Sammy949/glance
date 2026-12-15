@@ -601,3 +601,11 @@ body.diagram-open { overflow: hidden; }
 #diagram-viewer .dv-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--border); }
 @media (prefers-reduced-motion: reduce) { #content .diagram-expand { transition: none; } }
 @media print { #content .diagram-expand, #diagram-viewer { display: none !important; } }
+
+/* ---------------- [TOC] (toc.js) ---------------- */
+#content nav.toc { margin: 0 0 24px; padding: 4px 0 4px 16px; border-left: 2px solid var(--border); font-size: .9375em; line-height: 1.5; }
+#content nav.toc ul { margin: 0; padding-left: 1.1em; list-style: none; }
+#content nav.toc > ul { padding-left: 0; }
+#content nav.toc li { margin: 3px 0; }
+#content nav.toc a { color: var(--text-muted); text-decoration: none; }
+#content nav.toc a:hover { color: var(--text); text-decoration: underline; }
