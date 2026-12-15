@@ -16,6 +16,7 @@ import { renderDiagrams, hasDiagrams } from './diagrams.js';
 import { decodeText, encodeText, readFileText } from './text.js';
 import { diffBlocks } from './changes.js';
 import { searchText } from './search.js';
+import { initUpdates, updates } from './updates.js';
 
 const els = {
   content: document.getElementById('content'),
@@ -1276,6 +1277,12 @@ els.btnOutline.onclick = toggleOutline;
 applyReadingWidth();
 applyZoom();
 
+/* updates (desktop only; see updates.js). Before settings, which reads it. */
+initUpdates({
+  hasUnsaved: () => state.dirty || tabs.some((t) => t.dirty),
+  flash,
+});
+
 /* settings: one surface, two shells (see settings.js) */
 settings = createSettings({
   getState: () => ({
@@ -1288,6 +1295,7 @@ settings = createSettings({
     outlineAvailable: !els.btnOutline.hidden,
   }),
   actions: {
+    updates,
     setThemeMode: (mode) => applyThemeMode(mode),
     setZoom: (value) => setZoom(value, { silent: true }),
     setReadingWidth,

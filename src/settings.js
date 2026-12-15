@@ -234,6 +234,47 @@ function shortcutsPanel() {
   ];
 }
 
+function ago(time) {
+  const minutes = Math.round((Date.now() - time) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+}
+
+/* Desktop only: the update switch and status. The rows keep themselves
+   current from updates.js, so nothing else has to re-render them. */
+function updatesGroup(updates) {
+  if (!updates?.get().available) return null;
+  const autoSwitch = toggleSwitch('Automatic updates', updates.get().auto, (on) => updates.setAuto(on), { key: 'autoUpdate' });
+  const status = h('div', { class: 'settings-row-desc', 'aria-live': 'polite' });
+  const action = h('button', { type: 'button', class: 'settings-textbtn' });
+  action.addEventListener('click', () => (updates.get().status === 'ready' ? updates.install() : updates.check()));
+  const statusRow = h('div', { class: 'settings-row' },
+    h('div', { class: 'settings-row-text' }, h('div', { class: 'settings-row-title' }, 'Check for updates'), status),
+    h('div', { class: 'settings-row-control' }, action),
+  );
+  const paint = (st) => {
+    autoSwitch.setAttribute('aria-checked', String(st.auto));
+    action.disabled = st.status === 'checking' || st.status === 'installing';
+    action.textContent = st.status === 'ready' ? 'Restart to update' : 'Check now';
+    action.classList.toggle('is-primary', st.status === 'ready');
+    status.textContent = {
+      checking: 'Checking for a new version…',
+      installing: 'Installing…',
+      ready: `glance ${st.version} is downloaded and ready.`,
+      current: `Up to date. Checked ${ago(st.lastCheck)}.`,
+      error: "Couldn't reach GitHub. glance will try again later.",
+    }[st.status] || (st.auto ? 'glance checks for new versions in the background.' : 'Automatic updates are off.');
+  };
+  paint(updates.get());
+  updates.subscribe(paint);
+  return group('Updates', [
+    statusRow,
+    row('Automatic updates', 'Check GitHub every few hours and download new versions in the background. Off means glance never connects unless you press Check now.', autoSwitch),
+  ]);
+}
+
 function aboutPanel(actions) {
   return [
     h('div', { class: 'settings-about' },
@@ -242,6 +283,7 @@ function aboutPanel(actions) {
       h('div', { class: 'settings-about-version' }, `Version ${VERSION}`),
       h('p', { class: 'settings-about-desc' }, 'A fast, fluid markdown viewer and quick editor. Your documents stay as files on your computer.'),
     ),
+    updatesGroup(actions.updates),
     group('Project', [
       row('Source code', 'github.com/Sammy949/glance',
         h('a', {
@@ -396,6 +438,7 @@ export function createSettings({ getState, actions, onOpen, onClose } = {}) {
     setFrontmatter: actions.setFrontmatter,
     setOutline: actions.setOutline,
     restoreDefaults: actions.restoreDefaults,
+    updates: actions.updates,
     showPage: (pageId) => show(pageId),
   };
 

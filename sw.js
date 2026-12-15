@@ -3,7 +3,7 @@
  * CDN is cached at runtime (stale-while-revalidate) so glance works offline
  * after the first successful load. Bump CACHE to invalidate. */
 
-const CACHE = 'glance-v13';
+const CACHE = 'glance-v14';
 
 const SHELL = [
   './',
@@ -27,6 +27,7 @@ const SHELL = [
   './src/files.js',
   './src/icons.js',
   './src/platform.js',
+  './src/updates.js',
   './src/find.js',
   './src/folder.js',
   './src/text.js',

@@ -830,3 +830,89 @@ body.reading-width.page-wide:not(.mode-edit) #content { max-width: 88ch; }
 .info-row dd { min-width: 0; margin: 0; overflow-wrap: anywhere; text-align: right; font-variant-numeric: tabular-nums; }
 
 #settings-page .settings-back-label { flex: 1; text-align: left; }
+
+/* ---------------- updates (see updates.js) ----------------
+   As in quiet.md: nothing shows until a new version is downloaded and
+   verified, then a small green circle with an arrow sits first in the
+   header's right end, and a notice asks once. */
+
+/* GitHub's green, dark enough for white text at 12.5px (5.1:1). */
+:root { --update-green: #1a7f37; }
+body.theme-dark { --update-green: #238636; }
+
+#btn-update {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#btn-update[hidden] { display: none; }
+#btn-update:hover { background: var(--hover-strong, var(--hover)); }
+#btn-update:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+#btn-update .update-dot {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--update-green);
+  color: #fff;
+}
+#btn-update svg { width: 12px; height: 12px; display: block; }
+/* Before anything is open the header is bare and Settings is a gear in the
+   bottom-left corner: the update button sits beside it. */
+body:not(.has-tabs) #toolbar > #btn-update:not([hidden]) {
+  display: inline-grid;
+  position: fixed;
+  left: 48px;
+  bottom: 10px;
+  z-index: 1000;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+
+#update-notice {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-float);
+  color: var(--text);
+  font: 13px/1.4 var(--font-ui);
+}
+#update-notice[hidden] { display: none; }
+.update-notice-actions { display: flex; flex: none; gap: 6px; }
+#update-notice button {
+  all: unset;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 6px;
+  font: 500 12.5px/28px var(--font-ui);
+  cursor: pointer;
+}
+#update-notice .update-later { color: var(--text-muted); }
+#update-notice .update-later:hover { background: var(--hover); color: var(--text); }
+#update-notice .update-now,
+.settings-textbtn.is-primary { background: var(--update-green); color: #fff; }
+#update-notice .update-now:hover,
+.settings-textbtn.is-primary:hover { background: var(--update-green); filter: brightness(1.1); }
+#update-notice button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 480px) {
+  #update-notice { left: 16px; flex-wrap: wrap; }
+}
+@media print { #btn-update, #update-notice { display: none !important; } }
