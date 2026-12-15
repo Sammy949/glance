@@ -38,7 +38,7 @@ So I pulled that previewer out into its own app, then kept going.
 
 ## Install
 
-**[Download from the latest release](https://github.com/Sammy949/glance/releases/latest)**. On Windows that's `glance_<version>_x64-setup.exe`, about 4 MB. It installs just for you, so no admin prompt, and registers itself for `.md` files so you can make it the default from *Open with*.
+**[Download from the latest release](https://github.com/Sammy949/glance/releases/latest)**. On Windows that's `glance_<version>_x64-setup.exe`, about 5 MB. It installs just for you, so no admin prompt, and registers itself for `.md` files so you can make it the default from *Open with*.
 
 It's small because it uses the WebView2 that already comes with Windows instead of shipping its own browser.
 
@@ -83,9 +83,9 @@ Most of the first half second is glance itself loading. Parsing the 20 KB docume
 
 | Download | Size |
 |---|---:|
-| Windows installer | 4.1 MB |
-| macOS (Apple silicon) | 5.1 MB |
-| Linux `.deb` | 6.3 MB |
+| Windows installer | 5.3 MB |
+| macOS (Apple silicon) | 6.6 MB |
+| Linux `.deb` | 8.2 MB |
 
 ## Privacy
 
