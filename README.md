@@ -54,7 +54,12 @@ The Windows installer puts glance on your PATH, so from a new terminal:
 glance notes/plan.md
 ```
 
-If glance is already open, the file opens in a new tab there. That works in PowerShell and Command Prompt; from WSL, type `glance.exe` instead. This is handy with coding agents: ask yours (in its instructions file, for example) to run `glance <file>` after it writes a plan. On macOS use `open -a glance plan.md`; on Linux, run the AppImage with the file.
+If glance is already open, the file opens in a new tab there. This is handy with coding agents: ask yours (in its instructions file, for example) to run `glance <file>` after it writes a plan, and keep glance open beside the terminal to watch it change.
+
+- **Windows** (PowerShell, Command Prompt): works after install. Open a new terminal first.
+- **WSL**: Windows programs need their `.exe` there, so add `alias glance=glance.exe` to your `~/.bashrc` (or `~/.zshrc`) once.
+- **Linux**: the `.deb` and `.rpm` install `glance` to `/usr/bin`. With the AppImage, link it: `ln -s /path/to/glance_*.AppImage ~/.local/bin/glance`.
+- **macOS**: `open -a glance plan.md` works as is. For a plain `glance` command, link the app's program once: `sudo ln -s /Applications/glance.app/Contents/MacOS/glance /usr/local/bin/glance`.
 
 ### In a browser
 
