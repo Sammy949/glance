@@ -27,6 +27,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "createUpdaterArtifacts": true,
     "publisher": "Samuel Urah Yahaya",
     "copyright": "Copyright (c) 2026 Samuel Urah Yahaya",
     "category": "Productivity",
@@ -52,5 +53,16 @@
         "role": "Viewer"
       }
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE1MzFGODIyM0YyMzQ4QUEKUldTcVNDTS9Jdmd4RlVTU1pDZWJrQm80RG05aVVHRmhLclY1ckptaFl3L1JDa2tXMk9Vcjk2VXIK",
+      "endpoints": [
+        "https://github.com/Sammy949/glance/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

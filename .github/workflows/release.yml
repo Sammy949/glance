@@ -67,10 +67,17 @@ jobs:
 
       # beforeBuildCommand (node src-tauri/build-web.mjs) copies the web app
       # into src-tauri/frontend; icons are committed, so no extra prep needed.
+      # The updater key signs each update package. createUpdaterArtifacts in
+      # tauri.conf.json makes the .sig files, and tauri-action collects them
+      # into latest.json, which installed copies read from
+      # releases/latest/download/latest.json once the release is published.
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
+          updaterJsonPreferNsis: true
           projectPath: .
           tauriScript: tauri
           tagName: ${{ github.ref_name }}

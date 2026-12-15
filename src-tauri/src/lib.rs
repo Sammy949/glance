@@ -4,6 +4,8 @@
 //     (get_launch_files command / open-files event).
 //  2. Live-reload: watch the current file's folder and emit file-changed when
 //     it's modified on disk (external editor), so the frontend re-renders.
+//  3. Updates: check GitHub for a newer release, download and verify it in the
+//     background, and install it when the reader clicks the update button.
 
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 use serde::Serialize;
@@ -168,6 +170,68 @@ fn watch_file(
     Ok(read_opened(&target))
 }
 
+/// The update side. The frontend decides when to check (and whether at all:
+/// with automatic updates off glance makes no network requests), so these
+/// commands only do what they are asked. A check that finds a newer version
+/// downloads it straight away; the package's signature is verified against the
+/// public key in tauri.conf.json before `update_check` reports it ready, so
+/// the button never offers something that can't install.
+#[cfg(desktop)]
+mod updates {
+    use serde::Serialize;
+    use std::sync::Mutex;
+    use tauri::Manager;
+    use tauri_plugin_updater::{Update, UpdaterExt};
+
+    /// A verified package waiting for the reader to restart.
+    pub struct Pending(pub Mutex<Option<(Update, Vec<u8>)>>);
+
+    #[derive(Serialize, Clone)]
+    pub struct Ready {
+        version: String,
+        notes: Option<String>,
+    }
+
+    fn ready(update: &Update) -> Ready {
+        Ready { version: update.version.clone(), notes: update.body.clone() }
+    }
+
+    /// Returns the ready version, or None when glance is up to date.
+    #[tauri::command]
+    pub async fn update_check(app: tauri::AppHandle) -> Result<Option<Ready>, String> {
+        if let Some((update, _)) = app.state::<Pending>().0.lock().unwrap().as_ref() {
+            return Ok(Some(ready(update)));
+        }
+        let updater = app.updater().map_err(|e| e.to_string())?;
+        let Some(update) = updater.check().await.map_err(|e| e.to_string())? else {
+            return Ok(None);
+        };
+        // download() verifies the signature before it returns the bytes.
+        let bytes = update.download(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
+        let info = ready(&update);
+        *app.state::<Pending>().0.lock().unwrap() = Some((update, bytes));
+        Ok(Some(info))
+    }
+
+    /// Install the waiting package and restart into it. On Windows install()
+    /// hands over to the installer and exits glance itself; on macOS and Linux
+    /// the files are replaced in place and glance restarts.
+    #[tauri::command]
+    pub fn update_install(app: tauri::AppHandle) -> Result<(), String> {
+        let pending = app.state::<Pending>().0.lock().unwrap().take();
+        let Some((update, bytes)) = pending else {
+            return Err("No update is ready".to_string());
+        };
+        if let Err(e) = update.install(&bytes) {
+            // Keep it, so the button can try again.
+            let message = e.to_string();
+            *app.state::<Pending>().0.lock().unwrap() = Some((update, bytes));
+            return Err(message);
+        }
+        app.restart();
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -182,9 +246,21 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            #[cfg(desktop)]
+            {
+                app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
+                app.manage(updates::Pending(Mutex::new(None)));
+            }
+            Ok(())
+        })
         .manage(WatchState(Mutex::new(None)))
         .manage(FileAccess(Mutex::new(HashSet::new())))
-        .invoke_handler(tauri::generate_handler![get_launch_files, open_path, open_native_file, save_native_file, watch_file])
+        .invoke_handler(tauri::generate_handler![
+            get_launch_files, open_path, open_native_file, save_native_file, watch_file,
+            #[cfg(desktop)] updates::update_check,
+            #[cfg(desktop)] updates::update_install,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running glance");
 }
