@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
 PackageIdentifier: Sammy949.glance
-PackageVersion: 0.5.0
+PackageVersion: 0.6.0
 PackageLocale: en-US
 Publisher: Samuel Urah Yahaya
 PublisherUrl: https://github.com/Sammy949
@@ -15,7 +15,8 @@ ShortDescription: A fast markdown viewer with a quick editor. Double-click a .md
 Description: |-
   glance opens markdown files rendered, in a window that stays: tabs, an outline, live reload that marks
   what changed, folders, and a plain editor that saves back with the file's own line endings.
-  No account, no telemetry, and no network requests of its own.
+  No account and no telemetry. It checks GitHub for new versions and updates itself, which can be
+  turned off in Settings.
 Moniker: glance
 Tags:
 - markdown
@@ -24,6 +25,6 @@ Tags:
 - reader
 - preview
 - mermaid
-ReleaseNotesUrl: https://github.com/Sammy949/glance/releases/tag/v0.5.0
+ReleaseNotesUrl: https://github.com/Sammy949/glance/releases/tag/v0.6.0
 ManifestType: defaultLocale
 ManifestVersion: 1.12.0
