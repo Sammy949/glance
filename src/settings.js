@@ -13,7 +13,7 @@ const MAC = /mac/i.test(navigator.platform) ||
 const MOD = MAC ? '⌘' : 'Ctrl';
 const SHIFT = MAC ? '⇧' : 'Shift';
 
-const VERSION = '0.6.0';
+const VERSION = '0.6.1';
 const SOURCE = 'https://github.com/Sammy949/glance';
 
 const PAGES = [
